@@ -21,13 +21,9 @@ exports.handler = async (event) => {
       return { statusCode: 400, body: JSON.stringify({ error: 'Invalid id' }) };
     }
 
-    const res = await fetch(`${process.env.FIREBASE_DATABASE_URL}/orders/${safeId}.json`, {
-      method: 'PATCH',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ status })
-    });
-
-    if (!res.ok) throw new Error('Firebase update failed: ' + res.status);
+    const { getDatabase } = await import('@netlify/database');
+    const db = getDatabase();
+    await db.sql`UPDATE orders SET status = ${status} WHERE id = ${safeId}`;
 
     return {
       statusCode: 200,
