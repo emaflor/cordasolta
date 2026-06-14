@@ -1,0 +1,524 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>Corda Solta Canções · Músicas Únicas a Pedido</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+:root{--gold:#C9A84C;--gold-light:#E8C97A;--dark:#0D0A06;--dark2:#1A1510;--dark3:#241E16;--cream:#F5EDD8;--muted:#7A6B50;}
+*{margin:0;padding:0;box-sizing:border-box;}html{scroll-behavior:smooth;}
+body{background:var(--dark);color:var(--cream);font-family:'DM Sans',sans-serif;font-size:15px;line-height:1.6;max-width:480px;margin:0 auto;min-height:100vh;overflow-x:hidden;}
+header{position:relative;padding:48px 24px 36px;text-align:center;overflow:hidden;}
+header::before{content:'';position:absolute;top:-60px;left:50%;transform:translateX(-50%);width:320px;height:320px;background:radial-gradient(circle,rgba(201,168,76,0.18) 0%,transparent 70%);pointer-events:none;}
+.logo-note{font-size:36px;display:block;margin-bottom:8px;animation:float 3s ease-in-out infinite;}
+@keyframes float{0%,100%{transform:translateY(0);}50%{transform:translateY(-6px);}}
+header h1{font-family:'Playfair Display',serif;font-size:30px;font-weight:700;color:var(--gold-light);letter-spacing:-0.5px;line-height:1.2;}
+header p.tagline{margin-top:10px;font-size:13px;color:var(--muted);letter-spacing:0.08em;text-transform:uppercase;}
+.divider{margin:20px auto;width:48px;height:1px;background:linear-gradient(90deg,transparent,var(--gold),transparent);}
+nav{display:flex;background:var(--dark2);border-top:1px solid rgba(201,168,76,0.15);border-bottom:1px solid rgba(201,168,76,0.15);position:sticky;top:0;z-index:100;}
+nav a{flex:1;text-align:center;padding:13px 0;font-size:12px;letter-spacing:0.07em;text-transform:uppercase;color:var(--muted);text-decoration:none;transition:color 0.2s,background 0.2s;font-weight:500;}
+nav a.active,nav a:hover{color:var(--gold);background:rgba(201,168,76,0.07);}
+section{padding:36px 20px;}
+.section-label{font-size:11px;letter-spacing:0.15em;text-transform:uppercase;color:var(--gold);margin-bottom:6px;font-weight:500;}
+.section-title{font-family:'Playfair Display',serif;font-size:24px;color:var(--cream);margin-bottom:6px;line-height:1.25;}
+.section-sub{font-size:13px;color:var(--muted);margin-bottom:24px;}
+.intro-band{background:var(--dark2);border-top:1px solid rgba(201,168,76,0.1);border-bottom:1px solid rgba(201,168,76,0.1);padding:24px 20px;display:flex;flex-direction:column;gap:14px;}
+.perk{display:flex;align-items:flex-start;gap:14px;}
+.perk-icon{width:36px;height:36px;border-radius:10px;background:rgba(201,168,76,0.12);display:flex;align-items:center;justify-content:center;font-size:17px;flex-shrink:0;}
+.perk-text strong{display:block;font-size:13px;color:var(--cream);font-weight:500;margin-bottom:2px;}
+.perk-text span{font-size:12px;color:var(--muted);}
+.songs-grid{display:flex;flex-direction:column;gap:14px;}
+.song-card{background:var(--dark2);border:1px solid rgba(201,168,76,0.12);border-radius:16px;padding:18px;transition:border-color 0.2s;position:relative;overflow:hidden;}
+.song-card::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,transparent,var(--gold),transparent);opacity:0;transition:opacity 0.3s;}
+.song-card.playing{border-color:rgba(201,168,76,0.5);}
+.song-card.playing::before{opacity:1;}
+.card-top{display:flex;align-items:center;gap:14px;margin-bottom:12px;}
+.album-art{width:52px;height:52px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:22px;flex-shrink:0;}
+.song-info{flex:1;min-width:0;}
+.song-title{font-family:'Playfair Display',serif;font-size:16px;color:var(--cream);margin-bottom:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.song-meta{font-size:11px;color:var(--muted);display:flex;gap:8px;align-items:center;}
+.tag{display:inline-block;padding:2px 8px;border-radius:20px;font-size:10px;letter-spacing:0.05em;text-transform:uppercase;font-weight:500;}
+.tag-Romance{background:rgba(220,100,120,0.15);color:#E890A0;}
+.tag-Aniversário,.tag-Outro{background:rgba(201,168,76,0.15);color:var(--gold);}
+.tag-Batizado{background:rgba(100,180,150,0.15);color:#80D0B0;}
+.tag-Casamento{background:rgba(150,100,220,0.15);color:#C090FF;}
+.tag-Empresarial{background:rgba(100,150,220,0.15);color:#90C0FF;}
+.tag-Natal{background:rgba(100,200,100,0.15);color:#80D080;}
+.tag-Formatura{background:rgba(200,150,100,0.15);color:#E0B080;}
+.play-btn{width:38px;height:38px;border-radius:50%;background:linear-gradient(135deg,var(--gold),var(--gold-light));border:none;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:14px;color:var(--dark);transition:transform 0.15s,box-shadow 0.2s;flex-shrink:0;}
+.play-btn:hover{transform:scale(1.08);box-shadow:0 0 20px rgba(201,168,76,0.4);}
+.play-btn.active{background:linear-gradient(135deg,#E8A020,#F0C060);}
+.wave-bars{display:flex;gap:3px;align-items:flex-end;height:20px;padding:0 2px;}
+.wave-bar{width:3px;border-radius:2px;background:var(--gold);opacity:0.4;}
+.song-card.playing .wave-bar{opacity:1;animation:wave 0.8s ease-in-out infinite;}
+.wave-bar:nth-child(1){height:8px;animation-delay:0s;}.wave-bar:nth-child(2){height:14px;animation-delay:0.1s;}
+.wave-bar:nth-child(3){height:18px;animation-delay:0.2s;}.wave-bar:nth-child(4){height:12px;animation-delay:0.3s;}
+.wave-bar:nth-child(5){height:16px;animation-delay:0.15s;}
+@keyframes wave{0%,100%{transform:scaleY(1);}50%{transform:scaleY(0.4);}}
+.progress-row{display:flex;align-items:center;gap:10px;margin-top:4px;}
+.progress-bar{flex:1;height:3px;background:rgba(255,255,255,0.08);border-radius:2px;overflow:hidden;}
+.progress-fill{height:100%;background:linear-gradient(90deg,var(--gold),var(--gold-light));border-radius:2px;width:0%;transition:width 0.5s linear;}
+.time-label{font-size:10px;color:var(--muted);min-width:28px;}
+.song-desc{font-size:12px;color:var(--muted);margin-top:10px;line-height:1.5;font-style:italic;}
+.demo-limit-msg{display:none;margin-top:10px;font-size:11px;color:var(--gold);background:rgba(201,168,76,0.08);border:1px solid rgba(201,168,76,0.2);border-radius:8px;padding:8px 12px;text-align:center;}
+.demo-limit-msg a{color:var(--gold-light);font-weight:600;text-decoration:none;border-bottom:1px solid rgba(201,168,76,0.4);}
+
+#como{background:var(--dark2);border-top:1px solid rgba(201,168,76,0.1);}
+.steps{display:flex;flex-direction:column;position:relative;}
+.steps::before{content:'';position:absolute;left:19px;top:24px;bottom:24px;width:1px;background:linear-gradient(to bottom,transparent,var(--gold),transparent);opacity:0.3;}
+.step{display:flex;gap:18px;align-items:flex-start;padding:16px 0;}
+.step-num{width:38px;height:38px;border-radius:50%;border:1px solid rgba(201,168,76,0.4);background:var(--dark);display:flex;align-items:center;justify-content:center;font-family:'Playfair Display',serif;font-size:16px;color:var(--gold);flex-shrink:0;position:relative;z-index:1;}
+.step-body strong{display:block;font-size:14px;color:var(--cream);margin-bottom:3px;font-weight:500;}
+.step-body span{font-size:12px;color:var(--muted);}
+.form-card{background:var(--dark2);border:1px solid rgba(201,168,76,0.15);border-radius:20px;padding:24px 18px;}
+.field-group{margin-bottom:18px;}
+label{display:block;font-size:11px;letter-spacing:0.08em;text-transform:uppercase;color:var(--gold);margin-bottom:8px;font-weight:500;}
+input,select,textarea{width:100%;background:var(--dark3);border:1px solid rgba(201,168,76,0.15);border-radius:10px;padding:12px 14px;color:var(--cream);font-family:'DM Sans',sans-serif;font-size:14px;outline:none;transition:border-color 0.2s;-webkit-appearance:none;}
+input::placeholder,textarea::placeholder{color:var(--muted);}
+input:focus,select:focus,textarea:focus{border-color:rgba(201,168,76,0.5);box-shadow:0 0 0 3px rgba(201,168,76,0.08);}
+select option{background:var(--dark3);color:var(--cream);}
+textarea{resize:vertical;min-height:90px;line-height:1.5;}
+.chips-row{display:flex;flex-wrap:wrap;gap:8px;}
+.chip{padding:7px 14px;border-radius:20px;border:1px solid rgba(201,168,76,0.2);background:transparent;color:var(--muted);font-size:12px;font-family:'DM Sans',sans-serif;cursor:pointer;transition:all 0.15s;-webkit-appearance:none;}
+.chip.selected{background:rgba(201,168,76,0.15);border-color:var(--gold);color:var(--gold);}
+.price-estimate{background:rgba(201,168,76,0.07);border:1px solid rgba(201,168,76,0.2);border-radius:12px;padding:14px 16px;margin:20px 0;display:flex;align-items:center;justify-content:space-between;}
+.price-label{font-size:12px;color:var(--muted);}
+.price-value{font-family:'Playfair Display',serif;font-size:22px;color:var(--gold-light);}
+.price-note{font-size:10px;color:var(--muted);margin-top:2px;}
+.submit-btn{width:100%;padding:16px;background:linear-gradient(135deg,var(--gold),var(--gold-light));border:none;border-radius:12px;color:var(--dark);font-family:'DM Sans',sans-serif;font-size:15px;font-weight:600;letter-spacing:0.05em;cursor:pointer;transition:transform 0.15s,box-shadow 0.2s;}
+.submit-btn:active{transform:scale(0.97);}
+.success-msg{display:none;text-align:center;padding:32px 16px;}
+.success-msg.show{display:block;}
+.success-icon{font-size:48px;margin-bottom:14px;display:block;}
+.success-msg h3{font-family:'Playfair Display',serif;font-size:22px;color:var(--gold-light);margin-bottom:8px;}
+.success-msg p{font-size:13px;color:var(--muted);}
+footer{text-align:center;padding:28px 20px 40px;border-top:1px solid rgba(201,168,76,0.08);}
+footer .brand{font-family:'Playfair Display',serif;color:var(--gold);font-size:16px;margin-bottom:8px;}
+footer p{font-size:11px;color:var(--muted);}
+footer .contact{margin-top:12px;display:flex;justify-content:center;gap:16px;}
+footer .contact a{font-size:12px;color:var(--muted);text-decoration:none;display:flex;align-items:center;gap:4px;transition:color 0.2s;}
+footer .contact a:hover{color:var(--gold);}
+.reveal{opacity:0;transform:translateY(20px);transition:opacity 0.5s,transform 0.5s;}
+.reveal.visible{opacity:1;transform:none;}
+.songs-loading{text-align:center;padding:30px;color:var(--muted);font-size:13px;}
+</style>
+<script src="https://w.soundcloud.com/player/api.js"></script>
+</head>
+
+<body>
+
+<header>
+  <span class="logo-note">🎵</span>
+  <h1>Corda Solta Canções</h1>
+  <p class="tagline">Músicas únicas · feitas a pedido</p>
+  <div class="divider"></div>
+</header>
+
+<nav>
+  <a href="#montra" class="active" id="nav-montra">Montra</a>
+  <a href="#como" id="nav-como">Como Funciona</a>
+  <a href="#pedido" id="nav-pedido">Encomendar</a>
+</nav>
+
+<div class="intro-band reveal">
+  <div class="perk"><div class="perk-icon">✨</div><div class="perk-text"><strong>100% Personalizada</strong><span>Letra e música criadas exclusivamente para si</span></div></div>
+  <div class="perk"><div class="perk-icon">⚡</div><div class="perk-text"><strong>Entrega Rápida</strong><span>Prazo acordado conforme a ocasião</span></div></div>
+  <div class="perk"><div class="perk-icon">🎁</div><div class="perk-text"><strong>Presente Inesquecível</strong><span>Aniversários, casamentos, batizados e mais</span></div></div>
+</div>
+
+<section id="montra">
+  <p class="section-label">Demonstrações</p>
+  <h2 class="section-title">Ouça Exemplos</h2>
+  <p class="section-sub">Canções criadas para ocasiões reais. A sua será única.</p>
+  <div class="songs-grid" id="songsGrid"><div class="songs-loading">🎵 A carregar canções...</div></div>
+</section>
+
+<section id="como">
+  <p class="section-label">Processo</p>
+  <h2 class="section-title">Como Funciona</h2>
+  <p class="section-sub">Simples, rápido e com resultado garantido.</p>
+  <div class="steps">
+    <div class="step reveal"><div class="step-num">1</div><div class="step-body"><strong>Preenche o Formulário</strong><span>Descreve a ocasião, o estilo musical e partilha detalhes pessoais</span></div></div>
+    <div class="step reveal"><div class="step-num">2</div><div class="step-body"><strong>Recebe uma Proposta</strong><span>Enviamos uma prévia da letra e melodia para aprovação</span></div></div>
+    <div class="step reveal"><div class="step-num">3</div><div class="step-body"><strong>Aprovação & Pagamento</strong><span>Aprova a versão final e efectua o pagamento de forma segura</span></div></div>
+    <div class="step reveal"><div class="step-num">4</div><div class="step-body"><strong>Entrega do Ficheiro</strong><span>Recebe a canção em alta qualidade (MP3/WAV) no prazo combinado</span></div></div>
+  </div>
+</section>
+
+<section id="pedido">
+  <p class="section-label">Encomenda</p>
+  <h2 class="section-title">Fazer Pedido</h2>
+  <p class="section-sub">Conte-nos tudo. Quanto mais detalhes, mais especial fica.</p>
+  <div class="form-card reveal">
+    <div id="formContent">
+      <div class="field-group"><label>O Seu Nome</label><input type="text" id="nome" placeholder="ex: Maria Silva"/></div>
+      <div class="field-group"><label>Email de Contacto</label><input type="email" id="email" placeholder="ex: maria@email.com"/></div>
+      <div class="field-group">
+        <label>Ocasião</label>
+        <div class="chips-row">
+          <button class="chip" data-group="ocasiao">🎂 Aniversário</button>
+          <button class="chip" data-group="ocasiao">💍 Casamento</button>
+          <button class="chip" data-group="ocasiao">👶 Batizado</button>
+          <button class="chip" data-group="ocasiao">🎓 Formatura</button>
+          <button class="chip" data-group="ocasiao">🏢 Empresa</button>
+          <button class="chip" data-group="ocasiao">🌟 Outro</button>
+        </div>
+      </div>
+      <div class="field-group">
+        <label>Estilo Musical</label>
+        <div class="chips-row">
+          <button class="chip" data-group="estilo">🎸 Pop / Rock</button>
+          <button class="chip" data-group="estilo">🎹 Balada</button>
+          <button class="chip" data-group="estilo">🎺 Jazz / Soul</button>
+          <button class="chip" data-group="estilo">🎻 Clássico</button>
+          <button class="chip" data-group="estilo">🥁 Funk / Dance</button>
+          <button class="chip" data-group="estilo">🎵 Surpresa-me!</button>
+        </div>
+      </div>
+      <div class="field-group"><label>Duração Desejada</label>
+        <select id="duracao">
+          <option value="">Selecione...</option>
+          <option value="curta">Curta (~1 min) – Jingle / Mensagem</option>
+          <option value="media">Média (~2-3 min) – Canção completa</option>
+          <option value="longa">Longa (~4-5 min) – Hino / Especial</option>
+        </select>
+      </div>
+      <div class="field-group"><label>Letra ou Detalhes para a Letra</label><textarea id="letra" placeholder="Escreva a sua própria letra, ou partilhe detalhes sobre a pessoa, história, momentos especiais... ✨"></textarea></div>
+      <div class="field-group"><label>Prazo Necessário</label>
+        <select id="prazo">
+          <option value="">Selecione...</option>
+          <option value="urgente">Urgente (2-3 dias) ⚡</option>
+          <option value="normal">Normal (1 semana)</option>
+          <option value="tranquilo">Com calma (+2 semanas)</option>
+        </select>
+      </div>
+      <div class="field-group"><label>Informações Adicionais (opcional)</label><textarea id="extra" placeholder="Referências musicais, artistas favoritos, instruções especiais..." style="min-height:70px"></textarea></div>
+      <div class="price-estimate">
+        <div><div class="price-label">Estimativa de Preço</div><div class="price-note">Orçamento final após análise</div></div>
+        <div style="text-align:right"><div class="price-value" id="priceDisplay">25€</div></div>
+      </div>
+      <button class="submit-btn" id="submitBtn">🎵 Enviar Pedido</button>
+    </div>
+    <div class="success-msg" id="successMsg">
+      <span class="success-icon">🎉</span>
+      <h3>Pedido Recebido!</h3>
+      <p>Obrigado! Entraremos em contacto em breve com uma proposta personalizada.</p>
+      <div style="margin-top:20px;padding:14px;background:rgba(201,168,76,0.08);border-radius:10px;border:1px solid rgba(201,168,76,0.2)">
+        <p style="font-size:12px;color:var(--gold)">⏱ Resposta em até 24h úteis</p>
+      </div>
+      <button class="submit-btn" id="newOrderBtn" style="margin-top:20px;background:transparent;border:1px solid rgba(201,168,76,0.4);color:var(--gold);font-weight:500;">🎵 Fazer Novo Pedido</button>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="brand">Corda Solta Canções ♪</div>
+  <p>Músicas personalizadas para os momentos que ficam para sempre</p>
+  <div class="contact">
+    <a href="mailto:cordasolta6@gmail.com">✉ Email</a>
+    <a href="https://wa.me/351900000000">💬 WhatsApp</a>
+    <a href="https://instagram.com/cordasoltacancoes">📸 Instagram</a>
+  </div>
+  <p style="margin-top:16px;font-size:10px">© 2025 Corda Solta Canções · Todos os direitos reservados</p>
+</footer>
+
+<script>
+// ── LOAD CONTENT ──
+const defaultContent = {
+  sitename: 'Corda Solta Canções', tagline: 'Músicas únicas · feitas a pedido',
+  'perk1-title': '100% Personalizada', 'perk1-text': 'Letra e música criadas exclusivamente para si',
+  'perk2-title': 'Entrega Rápida', 'perk2-text': 'Prazo acordado conforme a ocasião',
+  'perk3-title': 'Presente Inesquecível', 'perk3-text': 'Aniversários, casamentos, batizados e mais',
+  'step1-title': 'Preenche o Formulário', 'step1-text': 'Descreve a ocasião, o estilo musical e partilha detalhes pessoais',
+  'step2-title': 'Recebe uma Proposta', 'step2-text': 'Enviamos uma prévia da letra e melodia para aprovação',
+  'step3-title': 'Aprovação & Pagamento', 'step3-text': 'Aprova a versão final e efectua o pagamento de forma segura',
+  'step4-title': 'Entrega do Ficheiro', 'step4-text': 'Recebe a canção em alta qualidade (MP3/WAV) no prazo combinado',
+  email: 'cordasolta6@gmail.com', whatsapp: '351900000000', instagram: 'cordasoltacancoes',
+  footer: 'Músicas personalizadas para os momentos que ficam para sempre'
+};
+
+function applyContent(c) {
+  const h1 = document.querySelector('header h1');
+  if (h1) h1.textContent = c.sitename || defaultContent.sitename;
+  const tagline = document.querySelector('header p.tagline');
+  if (tagline) tagline.textContent = c.tagline || defaultContent.tagline;
+  const perkTitles = document.querySelectorAll('.perk-text strong');
+  const perkTexts = document.querySelectorAll('.perk-text span');
+  if (perkTitles[0]) perkTitles[0].textContent = c['perk1-title'] || defaultContent['perk1-title'];
+  if (perkTexts[0]) perkTexts[0].textContent = c['perk1-text'] || defaultContent['perk1-text'];
+  if (perkTitles[1]) perkTitles[1].textContent = c['perk2-title'] || defaultContent['perk2-title'];
+  if (perkTexts[1]) perkTexts[1].textContent = c['perk2-text'] || defaultContent['perk2-text'];
+  if (perkTitles[2]) perkTitles[2].textContent = c['perk3-title'] || defaultContent['perk3-title'];
+  if (perkTexts[2]) perkTexts[2].textContent = c['perk3-text'] || defaultContent['perk3-text'];
+  const stepTitles = document.querySelectorAll('.step-body strong');
+  const stepTexts = document.querySelectorAll('.step-body span');
+  for (let i=1; i<=4; i++) {
+    if (stepTitles[i-1]) stepTitles[i-1].textContent = c['step'+i+'-title'] || defaultContent['step'+i+'-title'];
+    if (stepTexts[i-1]) stepTexts[i-1].textContent = c['step'+i+'-text'] || defaultContent['step'+i+'-text'];
+  }
+  const emailLink = document.querySelector('footer a[href^="mailto"]');
+  if (emailLink) emailLink.href = 'mailto:' + (c.email || defaultContent.email);
+  const waLink = document.querySelector('footer a[href^="https://wa.me"]');
+  if (waLink) waLink.href = 'https://wa.me/' + (c.whatsapp || defaultContent.whatsapp);
+  const igLink = document.querySelector('footer a[href*="instagram"]');
+  if (igLink) igLink.href = 'https://instagram.com/' + (c.instagram || defaultContent.instagram);
+  const footerText = document.querySelector('footer p');
+  if (footerText) footerText.textContent = c.footer || defaultContent.footer;
+  const brand = document.querySelector('footer .brand');
+  if (brand) brand.textContent = (c.sitename || defaultContent.sitename) + ' ♪';
+  document.title = (c.sitename || defaultContent.sitename) + ' · Músicas Únicas a Pedido';
+  window.siteContent = c;
+}
+
+applyContent(defaultContent);
+fetch('/.netlify/functions/get-content')
+  .then(r => r.ok ? r.json() : null)
+  .then(c => { if (c) applyContent(c); })
+  .catch(() => {});
+
+// ── SCROLL REVEAL ──
+const observer = new IntersectionObserver(entries => entries.forEach(e => { if(e.isIntersecting) e.target.classList.add('visible'); }), {threshold:0.1});
+document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+
+// ── NAV ──
+document.querySelectorAll('nav a').forEach(a => {
+  a.addEventListener('click', function() {
+    document.querySelectorAll('nav a').forEach(x => x.classList.remove('active'));
+    this.classList.add('active');
+  });
+});
+
+// ── LOAD SONGS ──
+fetch('/.netlify/functions/get-songs')
+  .then(r => r.ok ? r.json() : null)
+  .then(data => {
+    const songs = data ? Object.values(data).filter(s => s.active).sort((a,b) => a.createdAt > b.createdAt ? 1 : -1) : [];
+    renderSongs(songs);
+  })
+  .catch(() => renderSongs([]));
+
+function durationToSecs(dur) {
+  if (!dur) return 180;
+  const p = dur.split(':');
+  return parseInt(p[0]) * 60 + (parseInt(p[1]) || 0);
+}
+
+function renderSongs(songs) {
+  const grid = document.getElementById('songsGrid');
+  if (!songs.length) {
+    grid.innerHTML = '<div style="text-align:center;padding:30px;color:var(--muted);font-size:13px">Brevemente novos exemplos. Volte em breve! 🎵</div>';
+    return;
+  }
+  grid.innerHTML = songs.map((s, i) => `
+    <div class="song-card reveal" data-idx="${i}" data-audio="${s.audioUrl||''}" data-duration="${durationToSecs(s.duration)}">
+      <div class="card-top">
+        <div class="album-art" style="background:${s.color||'var(--dark3)'}">${s.emoji||'🎵'}</div>
+        <div class="song-info">
+          <div class="song-title">${s.title}</div>
+          <div class="song-meta">
+            <span class="tag tag-${s.category}">${s.category}</span>
+            <span>${s.duration||''}</span>
+          </div>
+        </div>
+        <button class="play-btn" data-idx="${i}">▶</button>
+      </div>
+      <div class="progress-row">
+        <span class="time-label">0:00</span>
+        <div class="progress-bar"><div class="progress-fill"></div></div>
+        <div class="wave-bars">
+          <div class="wave-bar"></div><div class="wave-bar"></div><div class="wave-bar"></div>
+          <div class="wave-bar"></div><div class="wave-bar"></div>
+        </div>
+      </div>
+      ${s.description ? `<p class="song-desc">"${s.description}"</p>` : ''}
+    </div>
+  `).join('');
+
+  document.querySelectorAll('.song-card.reveal').forEach(el => observer.observe(el));
+  document.querySelectorAll('.play-btn').forEach(btn => {
+    btn.addEventListener('click', function() { togglePlay(this, parseInt(this.dataset.idx)); });
+  });
+}
+
+// ── URL HELPERS ──
+function isSoundCloud(url) {
+  return url && (url.includes('soundcloud.com') || url.includes('on.soundcloud.com'));
+}
+function convertAudioUrl(url) {
+  if (!url) return '';
+  const gdrive = url.match(/drive\.google\.com\/file\/d\/([a-zA-Z0-9_-]+)/);
+  if (gdrive) return 'https://drive.google.com/uc?export=download&id=' + gdrive[1];
+  if (url.includes('dropbox.com')) return url.replace('?dl=0','?dl=1').replace('?raw=0','?raw=1');
+  return url;
+}
+
+// ── PLAYER ──
+const DEMO_LIMIT = 30;
+let currentPlaying = null, progressInterval = null, currentTime = 0, currentAudio = null;
+
+function togglePlay(btn, idx) {
+  const cards = document.querySelectorAll('.song-card');
+  const card = cards[idx];
+  const audioUrl = card.dataset.audio;
+  if (currentPlaying === idx) { stopAll(); return; }
+  stopAll();
+  // Hide demo msg on any card when starting playback
+  document.querySelectorAll('.demo-limit-msg').forEach(m => m.style.display = 'none');
+  currentPlaying = idx;
+  btn.textContent = '⏸'; btn.classList.add('active');
+  card.classList.add('playing');
+
+  if (!audioUrl) return;
+
+  if (isSoundCloud(audioUrl)) {
+    const fill = card.querySelector('.progress-fill');
+    const timeLabel = card.querySelector('.time-label');
+
+    // Always destroy and recreate iframe to avoid SC blocking second play
+    const old = document.getElementById('sc-hidden-iframe');
+    if (old) old.remove();
+    window.currentSCWidget = null;
+
+    const iframe = document.createElement('iframe');
+    iframe.id = 'sc-hidden-iframe';
+    iframe.style.cssText = 'position:fixed;width:1px;height:1px;bottom:-10px;left:-10px;opacity:0.01;border:none;';
+    iframe.allow = 'autoplay';
+    document.body.appendChild(iframe);
+
+    iframe.onload = function() {
+      try {
+        const widget = SC.Widget(iframe);
+        widget.bind(SC.Widget.Events.READY, function() {
+          widget.play();
+        });
+        window.currentSCWidget = widget;
+      } catch(e) {
+        console.log('SC Widget API error:', e);
+      }
+    };
+
+    iframe.src = `https://w.soundcloud.com/player/?url=${encodeURIComponent(audioUrl)}&auto_play=false&hide_related=true&show_comments=false&show_user=false&show_reposts=false`;
+
+    // Progress bar
+    currentTime = 0;
+    progressInterval = setInterval(() => {
+      currentTime++;
+      if (currentTime >= DEMO_LIMIT) { stopAll(); showDemoMsg(card); return; }
+      fill.style.width = (currentTime / DEMO_LIMIT * 100) + '%';
+      const m = Math.floor(currentTime / 60), s = currentTime % 60;
+      timeLabel.textContent = m + ':' + String(s).padStart(2, '0');
+    }, 1000);
+  } else {
+    // Native audio
+    const playableUrl = convertAudioUrl(audioUrl);
+    currentAudio = new Audio(playableUrl);
+    currentAudio.play().catch(() => {});
+    currentAudio.onended = stopAll;
+    currentTime = 0;
+    const fill = card.querySelector('.progress-fill');
+    const timeLabel = card.querySelector('.time-label');
+    progressInterval = setInterval(() => {
+      currentTime++;
+      if (currentTime >= DEMO_LIMIT) { stopAll(); showDemoMsg(card); return; }
+      fill.style.width = (currentTime / DEMO_LIMIT * 100) + '%';
+      const m = Math.floor(currentTime / 60), s = currentTime % 60;
+      timeLabel.textContent = m + ':' + String(s).padStart(2, '0');
+    }, 1000);
+    setTimeout(() => { if (currentAudio) { stopAll(); showDemoMsg(card); } }, DEMO_LIMIT * 1000);
+  }
+}
+
+function stopAll() {
+  clearInterval(progressInterval);
+  progressInterval = null;
+  currentPlaying = null;
+  currentTime = 0;  // reset sempre que para
+  if (currentAudio) { currentAudio.pause(); currentAudio = null; }
+  if (window.currentSCWidget) {
+    try { window.currentSCWidget.pause(); } catch(e) {}
+    window.currentSCWidget = null;
+  }
+  const iframe = document.getElementById('sc-hidden-iframe');
+  if (iframe) { try { iframe.src = ''; } catch(e) {} }
+  document.querySelectorAll('.song-card').forEach(c => {
+    c.classList.remove('playing');
+    c.querySelector('.progress-fill').style.width = '0%';
+    c.querySelector('.time-label').textContent = '0:00';
+  });
+  document.querySelectorAll('.play-btn').forEach(b => { b.textContent = '▶'; b.classList.remove('active'); });
+}
+
+function showDemoMsg(card) {
+  let msg = card.querySelector('.demo-limit-msg');
+  if (!msg) {
+    msg = document.createElement('div');
+    msg.className = 'demo-limit-msg';
+    msg.innerHTML = '🔒 Preview de 30 segundos · <a href="#pedido">Encomendar a sua canção</a>';
+    card.appendChild(msg);
+  }
+  msg.style.display = 'block';
+}
+
+// ── CHIPS ──
+const chipSelections = {};
+document.querySelectorAll('.chip').forEach(chip => {
+  chip.addEventListener('click', function() {
+    const group = this.dataset.group;
+    document.querySelectorAll(`.chip[data-group="${group}"]`).forEach(c => c.classList.remove('selected'));
+    this.classList.add('selected');
+    chipSelections[group] = this.textContent.trim();
+  });
+});
+
+// ── SUBMIT ──
+document.getElementById('submitBtn').addEventListener('click', async function() {
+  const nome = document.getElementById('nome').value.trim();
+  const email = document.getElementById('email').value.trim();
+  const letra = document.getElementById('letra').value.trim();
+  if (!nome) { alert('Por favor, introduza o seu nome.'); return; }
+  if (!email || !email.includes('@')) { alert('Por favor, introduza um email válido.'); return; }
+  if (!letra) { alert('Por favor, descreva a canção que pretende.'); return; }
+  this.textContent = 'A enviar...'; this.disabled = true;
+  try {
+    const res = await fetch('/.netlify/functions/submit-order', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        nome, email, letra,
+        ocasiao: chipSelections['ocasiao'] || '',
+        estilo: chipSelections['estilo'] || '',
+        duracao: document.getElementById('duracao').value,
+        prazo: document.getElementById('prazo').value,
+        extra: document.getElementById('extra').value
+      })
+    });
+    if (!res.ok) throw new Error('Submit failed');
+    document.getElementById('formContent').style.display = 'none';
+    document.getElementById('successMsg').classList.add('show');
+    document.getElementById('pedido').scrollIntoView({ behavior: 'smooth' });
+  } catch(e) {
+    alert('Erro ao enviar. Tente novamente.');
+    this.textContent = '🎵 Enviar Pedido'; this.disabled = false;
+  }
+});
+// ── NEW ORDER ──
+document.getElementById('newOrderBtn').addEventListener('click', function() {
+  document.getElementById('successMsg').classList.remove('show');
+  document.getElementById('formContent').style.display = '';
+  document.getElementById('nome').value = '';
+  document.getElementById('email').value = '';
+  document.getElementById('duracao').value = '';
+  document.getElementById('letra').value = '';
+  document.getElementById('prazo').value = '';
+  document.getElementById('extra').value = '';
+  document.querySelectorAll('.chip').forEach(c => c.classList.remove('selected'));
+  Object.keys(chipSelections).forEach(k => delete chipSelections[k]);
+  const btn = document.getElementById('submitBtn');
+  btn.textContent = '🎵 Enviar Pedido'; btn.disabled = false;
+  document.getElementById('pedido').scrollIntoView({ behavior: 'smooth' });
+});
+</script>
+</body>
+</html>

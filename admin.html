@@ -1,0 +1,407 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Admin · Corda Solta Canções</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+:root{--gold:#C9A84C;--gold-light:#E8C97A;--dark:#0D0A06;--dark2:#1A1510;--dark3:#241E16;--cream:#F5EDD8;--muted:#7A6B50;--green:#4CAF7A;--red:#CF6679;--blue:#6CA8CF;}
+*{margin:0;padding:0;box-sizing:border-box;}html{scroll-behavior:smooth;}
+body{background:var(--dark);color:var(--cream);font-family:'DM Sans',sans-serif;font-size:14px;line-height:1.6;min-height:100vh;}
+header{background:var(--dark2);border-bottom:1px solid rgba(201,168,76,0.18);padding:16px 24px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:200;}
+.header-left{display:flex;align-items:center;gap:12px;}
+.header-logo{font-size:22px;}
+.header-title{font-family:'Playfair Display',serif;font-size:18px;color:var(--gold-light);}
+.header-sub{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:0.08em;}
+.header-right{display:flex;align-items:center;gap:10px;}
+.btn{padding:8px 16px;border-radius:8px;border:none;cursor:pointer;font-family:'DM Sans',sans-serif;font-size:13px;font-weight:500;transition:all 0.15s;display:inline-flex;align-items:center;gap:6px;}
+.btn-primary{background:linear-gradient(135deg,var(--gold),var(--gold-light));color:var(--dark);}
+.btn-primary:hover{box-shadow:0 0 14px rgba(201,168,76,0.35);}
+.btn-outline{background:transparent;border:1px solid rgba(201,168,76,0.3);color:var(--gold);}
+.btn-outline:hover{border-color:var(--gold);background:rgba(201,168,76,0.07);}
+.btn-sm{padding:5px 12px;font-size:12px;border-radius:6px;}
+.btn:disabled{opacity:0.5;cursor:default;}
+main{max-width:1200px;margin:0 auto;padding:24px 20px;}
+
+/* Stats */
+.stats-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px;margin-bottom:28px;}
+.stat-card{background:var(--dark2);border:1px solid rgba(201,168,76,0.1);border-radius:12px;padding:16px;}
+.stat-label{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:0.08em;margin-bottom:4px;}
+.stat-value{font-family:'Playfair Display',serif;font-size:28px;color:var(--cream);}
+.stat-value.gold{color:var(--gold-light);}
+.stat-value.green{color:var(--green);}
+.stat-value.blue{color:var(--blue);}
+
+/* Filters */
+.filter-row{display:flex;align-items:center;gap:8px;margin-bottom:20px;flex-wrap:wrap;}
+.filter-chip{padding:6px 14px;border-radius:20px;border:1px solid rgba(201,168,76,0.18);background:transparent;color:var(--muted);font-size:12px;font-family:'DM Sans',sans-serif;cursor:pointer;transition:all 0.15s;}
+.filter-chip.active{background:rgba(201,168,76,0.15);border-color:var(--gold);color:var(--gold);}
+.filter-right{margin-left:auto;display:flex;align-items:center;gap:8px;}
+.search-box{background:var(--dark2);border:1px solid rgba(201,168,76,0.15);border-radius:8px;padding:7px 12px;color:var(--cream);font-family:'DM Sans',sans-serif;font-size:13px;outline:none;width:200px;transition:border-color 0.2s;}
+.search-box:focus{border-color:rgba(201,168,76,0.4);}
+.search-box::placeholder{color:var(--muted);}
+
+/* Table */
+.table-wrap{background:var(--dark2);border:1px solid rgba(201,168,76,0.1);border-radius:14px;overflow:hidden;}
+table{width:100%;border-collapse:collapse;}
+thead tr{border-bottom:1px solid rgba(201,168,76,0.12);}
+th{padding:12px 14px;text-align:left;font-size:11px;text-transform:uppercase;letter-spacing:0.09em;color:var(--muted);font-weight:500;white-space:nowrap;}
+tbody tr{border-bottom:1px solid rgba(255,255,255,0.04);cursor:pointer;transition:background 0.15s;}
+tbody tr:last-child{border-bottom:none;}
+tbody tr:hover{background:rgba(201,168,76,0.04);}
+td{padding:12px 14px;font-size:13px;vertical-align:middle;}
+.td-date{color:var(--muted);white-space:nowrap;font-size:12px;}
+.td-name{font-weight:500;color:var(--cream);}
+.td-email{color:var(--muted);font-size:12px;}
+
+/* Status badge */
+.badge{display:inline-block;padding:3px 10px;border-radius:20px;font-size:11px;font-weight:500;letter-spacing:0.04em;white-space:nowrap;}
+.badge-Novo{background:rgba(201,168,76,0.15);color:var(--gold);}
+.badge-Em.Processo,.badge-Em{background:rgba(108,168,207,0.15);color:var(--blue);}
+.badge-Conclu{background:rgba(76,175,122,0.15);color:var(--green);}
+.badge-Cancelado{background:rgba(207,102,121,0.15);color:var(--red);}
+
+/* Tag chips in table */
+.td-tag{display:inline-block;padding:2px 8px;border-radius:10px;font-size:11px;background:rgba(201,168,76,0.1);color:var(--muted);}
+
+/* Empty/loading state */
+.state-msg{text-align:center;padding:60px 20px;color:var(--muted);}
+.state-msg .icon{font-size:40px;display:block;margin-bottom:12px;}
+.state-msg p{font-size:14px;}
+
+/* Modal overlay */
+.modal-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,0.7);z-index:500;align-items:center;justify-content:center;padding:20px;}
+.modal-overlay.open{display:flex;}
+.modal{background:var(--dark2);border:1px solid rgba(201,168,76,0.18);border-radius:18px;width:100%;max-width:580px;max-height:90vh;overflow-y:auto;padding:28px 24px;position:relative;}
+.modal-close{position:absolute;top:16px;right:16px;background:rgba(255,255,255,0.06);border:none;color:var(--muted);width:32px;height:32px;border-radius:50%;cursor:pointer;font-size:16px;display:flex;align-items:center;justify-content:center;transition:background 0.15s;}
+.modal-close:hover{background:rgba(255,255,255,0.12);}
+.modal-header{margin-bottom:20px;}
+.modal-name{font-family:'Playfair Display',serif;font-size:20px;color:var(--cream);margin-bottom:2px;}
+.modal-date{font-size:12px;color:var(--muted);}
+.detail-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:16px;}
+.detail-item{background:var(--dark3);border-radius:10px;padding:12px;}
+.detail-item.full{grid-column:1/-1;}
+.detail-label{font-size:10px;text-transform:uppercase;letter-spacing:0.09em;color:var(--muted);margin-bottom:4px;}
+.detail-value{font-size:13px;color:var(--cream);word-break:break-word;}
+.detail-value.email{color:var(--gold);font-size:13px;}
+.status-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:20px;padding-top:18px;border-top:1px solid rgba(255,255,255,0.06);}
+.status-row label{font-size:11px;text-transform:uppercase;letter-spacing:0.08em;color:var(--muted);}
+.status-select{background:var(--dark3);border:1px solid rgba(201,168,76,0.2);border-radius:8px;padding:7px 12px;color:var(--cream);font-family:'DM Sans',sans-serif;font-size:13px;outline:none;cursor:pointer;}
+.status-select:focus{border-color:rgba(201,168,76,0.5);}
+
+/* Toast */
+.toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%) translateY(20px);background:var(--dark2);border:1px solid rgba(201,168,76,0.3);border-radius:10px;padding:12px 20px;font-size:13px;color:var(--cream);z-index:900;opacity:0;transition:all 0.3s;pointer-events:none;}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0);}
+
+/* Notice bar */
+.notice{background:rgba(201,168,76,0.07);border:1px solid rgba(201,168,76,0.2);border-radius:10px;padding:12px 16px;font-size:13px;margin-bottom:20px;color:var(--muted);}
+.notice strong{color:var(--gold);}
+.notice a{color:var(--gold-light);text-decoration:none;border-bottom:1px solid rgba(201,168,76,0.3);}
+
+@media(max-width:700px){
+  .detail-grid{grid-template-columns:1fr;}
+  .stats-row{grid-template-columns:1fr 1fr;}
+  th:nth-child(3),td:nth-child(3),
+  th:nth-child(4),td:nth-child(4){display:none;}
+  .search-box{width:140px;}
+}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-left">
+    <span class="header-logo">🎵</span>
+    <div>
+      <div class="header-title">Corda Solta</div>
+      <div class="header-sub">Painel de Pedidos</div>
+    </div>
+  </div>
+  <div class="header-right">
+    <button class="btn btn-outline btn-sm" id="refreshBtn" onclick="loadOrders()">↻ Atualizar</button>
+    <a href="/" class="btn btn-outline btn-sm">← Site</a>
+  </div>
+</header>
+
+<main>
+  <div id="emailNotice" class="notice" style="display:none">
+    <strong>⚠ Notificações por email desativadas.</strong>
+    Para receber alertas em <strong>cordasolta6@gmail.com</strong>, configure as variáveis de ambiente:
+    <br>• <code>RESEND_API_KEY</code> — chave da API Resend (<a href="https://resend.com" target="_blank">resend.com</a>)
+    <br>• <code>NOTIFY_EMAIL_FROM</code> — remetente verificado (ex: <code>Corda Solta &lt;noreply@seudominio.com&gt;</code>)
+  </div>
+
+  <div class="stats-row">
+    <div class="stat-card"><div class="stat-label">Total de Pedidos</div><div class="stat-value gold" id="statTotal">—</div></div>
+    <div class="stat-card"><div class="stat-label">Novos</div><div class="stat-value" id="statNovo">—</div></div>
+    <div class="stat-card"><div class="stat-label">Em Processo</div><div class="stat-value blue" id="statProcess">—</div></div>
+    <div class="stat-card"><div class="stat-label">Concluídos</div><div class="stat-value green" id="statDone">—</div></div>
+  </div>
+
+  <div class="filter-row">
+    <button class="filter-chip active" data-filter="Todos">Todos</button>
+    <button class="filter-chip" data-filter="Novo">Novos</button>
+    <button class="filter-chip" data-filter="Em Processo">Em Processo</button>
+    <button class="filter-chip" data-filter="Concluído">Concluídos</button>
+    <button class="filter-chip" data-filter="Cancelado">Cancelados</button>
+    <div class="filter-right">
+      <input type="search" class="search-box" id="searchBox" placeholder="Pesquisar...">
+    </div>
+  </div>
+
+  <div class="table-wrap">
+    <table id="ordersTable">
+      <thead>
+        <tr>
+          <th>Data</th>
+          <th>Cliente</th>
+          <th>Ocasião</th>
+          <th>Estilo</th>
+          <th>Estado</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody id="ordersBody">
+        <tr><td colspan="6"><div class="state-msg"><span class="icon">⏳</span><p>A carregar pedidos...</p></div></td></tr>
+      </tbody>
+    </table>
+  </div>
+</main>
+
+<!-- Order detail modal -->
+<div class="modal-overlay" id="modalOverlay">
+  <div class="modal" id="modalBox">
+    <button class="modal-close" onclick="closeModal()">✕</button>
+    <div class="modal-header">
+      <div class="modal-name" id="mName"></div>
+      <div class="modal-date" id="mDate"></div>
+    </div>
+    <div class="detail-grid" id="mDetails"></div>
+    <div class="status-row">
+      <label>Estado</label>
+      <select class="status-select" id="mStatusSelect" onchange="updateStatus()">
+        <option value="Novo">Novo</option>
+        <option value="Em Processo">Em Processo</option>
+        <option value="Concluído">Concluído</option>
+        <option value="Cancelado">Cancelado</option>
+      </select>
+      <span id="mStatusMsg" style="font-size:12px;color:var(--muted)"></span>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+let allOrders = [];
+let currentFilter = 'Todos';
+let currentSearch = '';
+let currentOrderId = null;
+
+function formatDate(iso) {
+  if (!iso) return '—';
+  const d = new Date(iso);
+  return d.toLocaleDateString('pt-PT', { day:'2-digit', month:'2-digit', year:'numeric' })
+    + ' ' + d.toLocaleTimeString('pt-PT', { hour:'2-digit', minute:'2-digit' });
+}
+
+function badgeClass(status) {
+  if (!status) return 'badge-Novo';
+  const s = status.replace(/\s+/g, '');
+  if (s === 'EmProcesso') return 'badge-Em';
+  if (s.startsWith('Conclu')) return 'badge-Conclu';
+  if (s === 'Cancelado') return 'badge-Cancelado';
+  return 'badge-Novo';
+}
+
+function updateStats(orders) {
+  const total = orders.length;
+  const novo = orders.filter(o => !o.status || o.status === 'Novo').length;
+  const proc = orders.filter(o => o.status === 'Em Processo').length;
+  const done = orders.filter(o => o.status === 'Concluído').length;
+  document.getElementById('statTotal').textContent = total;
+  document.getElementById('statNovo').textContent = novo;
+  document.getElementById('statProcess').textContent = proc;
+  document.getElementById('statDone').textContent = done;
+}
+
+function renderTable() {
+  const tbody = document.getElementById('ordersBody');
+  let filtered = allOrders.filter(([id, o]) => {
+    if (currentFilter !== 'Todos' && (o.status || 'Novo') !== currentFilter) return false;
+    if (currentSearch) {
+      const q = currentSearch.toLowerCase();
+      return (o.nome||'').toLowerCase().includes(q)
+        || (o.email||'').toLowerCase().includes(q)
+        || (o.ocasiao||'').toLowerCase().includes(q)
+        || (o.estilo||'').toLowerCase().includes(q);
+    }
+    return true;
+  });
+
+  if (!filtered.length) {
+    tbody.innerHTML = '<tr><td colspan="6"><div class="state-msg"><span class="icon">📭</span><p>Nenhum pedido encontrado.</p></div></td></tr>';
+    return;
+  }
+
+  tbody.innerHTML = filtered.map(([id, o]) => `
+    <tr data-id="${id}">
+      <td class="td-date">${formatDate(o.createdAt)}</td>
+      <td>
+        <div class="td-name">${escHtml(o.nome || '—')}</div>
+        <div class="td-email">${escHtml(o.email || '')}</div>
+      </td>
+      <td><span class="td-tag">${escHtml(o.ocasiao || '—')}</span></td>
+      <td><span class="td-tag">${escHtml(o.estilo || '—')}</span></td>
+      <td><span class="badge ${badgeClass(o.status)}">${escHtml(o.status || 'Novo')}</span></td>
+      <td style="text-align:right"><button class="btn btn-outline btn-sm" onclick="openModal('${id}');event.stopPropagation()">Ver</button></td>
+    </tr>
+  `).join('');
+
+  tbody.querySelectorAll('tr[data-id]').forEach(tr => {
+    tr.addEventListener('click', () => openModal(tr.dataset.id));
+  });
+}
+
+function escHtml(str) {
+  return String(str).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+async function loadOrders() {
+  const btn = document.getElementById('refreshBtn');
+  btn.disabled = true;
+  btn.textContent = '⏳';
+  try {
+    const res = await fetch('/.netlify/functions/get-orders');
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    const data = await res.json();
+    allOrders = data
+      ? Object.entries(data).sort((a, b) => (b[1].createdAt || '') > (a[1].createdAt || '') ? 1 : -1)
+      : [];
+    updateStats(allOrders.map(([,o]) => o));
+    renderTable();
+  } catch (e) {
+    const tbody = document.getElementById('ordersBody');
+    tbody.innerHTML = `<tr><td colspan="6"><div class="state-msg"><span class="icon">⚠️</span><p>Erro ao carregar pedidos: ${escHtml(e.message)}</p></div></td></tr>`;
+  } finally {
+    btn.disabled = false;
+    btn.textContent = '↻ Atualizar';
+  }
+}
+
+function openModal(id) {
+  const order = allOrders.find(([oid]) => oid === id);
+  if (!order) return;
+  const [oid, o] = order;
+  currentOrderId = oid;
+
+  document.getElementById('mName').textContent = o.nome || '—';
+  document.getElementById('mDate').textContent = formatDate(o.createdAt);
+  document.getElementById('mStatusSelect').value = o.status || 'Novo';
+  document.getElementById('mStatusMsg').textContent = '';
+
+  const items = [
+    { label: 'Email', value: o.email, email: true },
+    { label: 'Ocasião', value: o.ocasiao },
+    { label: 'Estilo Musical', value: o.estilo },
+    { label: 'Duração', value: o.duracao },
+    { label: 'Prazo', value: o.prazo },
+    { label: 'Letra / Detalhes', value: o.letra, full: true },
+    { label: 'Informações Adicionais', value: o.extra, full: true, optional: true }
+  ];
+
+  document.getElementById('mDetails').innerHTML = items
+    .filter(it => !it.optional || it.value)
+    .map(it => `
+      <div class="detail-item${it.full ? ' full' : ''}">
+        <div class="detail-label">${it.label}</div>
+        <div class="detail-value${it.email ? ' email' : ''}">${it.email ? `<a href="mailto:${escHtml(it.value||'')}" style="color:var(--gold)">${escHtml(it.value||'—')}</a>` : escHtml(it.value||'—')}</div>
+      </div>
+    `).join('');
+
+  document.getElementById('modalOverlay').classList.add('open');
+}
+
+function closeModal() {
+  document.getElementById('modalOverlay').classList.remove('open');
+  currentOrderId = null;
+}
+
+async function updateStatus() {
+  if (!currentOrderId) return;
+  const status = document.getElementById('mStatusSelect').value;
+  const msg = document.getElementById('mStatusMsg');
+  msg.textContent = 'A guardar...';
+  try {
+    const res = await fetch('/.netlify/functions/update-order', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ id: currentOrderId, status })
+    });
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    // Update local data
+    const idx = allOrders.findIndex(([id]) => id === currentOrderId);
+    if (idx !== -1) allOrders[idx][1].status = status;
+    updateStats(allOrders.map(([,o]) => o));
+    renderTable();
+    msg.textContent = '✓ Guardado';
+    msg.style.color = 'var(--green)';
+    showToast('Estado atualizado: ' + status);
+    setTimeout(() => { msg.textContent = ''; msg.style.color = ''; }, 3000);
+  } catch (e) {
+    msg.textContent = '✗ Erro ao guardar';
+    msg.style.color = 'var(--red)';
+  }
+}
+
+function showToast(text) {
+  const t = document.getElementById('toast');
+  t.textContent = text;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 3000);
+}
+
+// Filter chips
+document.querySelectorAll('.filter-chip').forEach(chip => {
+  chip.addEventListener('click', function() {
+    document.querySelectorAll('.filter-chip').forEach(c => c.classList.remove('active'));
+    this.classList.add('active');
+    currentFilter = this.dataset.filter;
+    renderTable();
+  });
+});
+
+// Search
+document.getElementById('searchBox').addEventListener('input', function() {
+  currentSearch = this.value.trim();
+  renderTable();
+});
+
+// Close modal on overlay click
+document.getElementById('modalOverlay').addEventListener('click', function(e) {
+  if (e.target === this) closeModal();
+});
+
+// Close modal on Escape
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closeModal(); });
+
+// Check email config status
+fetch('/.netlify/functions/get-orders').then(async r => {
+  // If get-orders works, silently check env (we infer from presence of orders)
+  // Show email notice only if we can detect missing config
+  // We can't know server env from client, so just show the notice always
+  // The user can dismiss it once configured
+  const notice = document.getElementById('emailNotice');
+  // Try a ping to detect if email is configured via a custom header or flag — not available
+  // Show notice — user can close after configuring
+  notice.style.display = 'block';
+  notice.innerHTML += ' <button onclick="this.parentElement.style.display=\'none\'" style="float:right;background:none;border:none;color:var(--muted);cursor:pointer;font-size:16px">✕</button>';
+}).catch(() => {});
+
+// Initial load
+loadOrders();
+</script>
+</body>
+</html>
